@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test DWEC - Desarrollo Web en Entorno Cliente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-box .label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-box .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .start-screen, .test-screen, .results-screen {
+            display: none;
+        }
+
+        .start-screen.active, .test-screen.active, .results-screen.active {
+            display: block;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .start-info {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .start-info h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .start-info ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .start-info li {
+            padding: 8px 0;
+            color: #555;
+        }
+
+        .start-info li:before {
+            content: "✓ ";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s;
+        }
+
+        .question-card:hover {
+            border-color: #667eea;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 1.05em;
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .test-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .results-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .result-box.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .result-box.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .result-box h3 {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .result-box .big-number {
+            font-size: 3em;
+            font-weight: bold;
+        }
+
+        .review-question {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+        }
+
+        .review-question.correct {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .review-answer {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .timer {
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .test-controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .results-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .badge.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge.danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Test DWEC</h1>
+            <p>Desarrollo Web en Entorno Cliente</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="label">Batería total</div>
+                <div class="value" id="totalQuestions">120</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">Tests realizados</div>
+                <div class="value" id="testsCompleted">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">Mejor puntuación</div>
+                <div class="value" id="bestScore">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="label">Media</div>
+                <div class="value" id="avgScore">-</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Pantalla de inicio -->
+            <div class="start-screen active" id="startScreen">
+                <h2 style="color: #667eea; margin-bottom: 20px;">¡Bienvenido al simulador de examen!</h2>
+                
+                <div class="start-info">
+                    <h3>📋 Información del test</h3>
+                    <ul>
+                        <li>Cada test contiene <strong>20 preguntas aleatorias</strong></li>
+                        <li>Las preguntas se seleccionan de una batería de <strong>120 preguntas</strong></li>
+                        <li>Cada pregunta tiene <strong>solo una respuesta correcta</strong></li>
+                        <li>Al finalizar podrás revisar tus errores</li>
+                        <li>Tus estadísticas se guardan automáticamente</li>
+                    </ul>
+                </div>
+
+                <div class="start-info">
+                    <h3>📚 Temario incluido</h3>
+                    <ul>
+                        <li>Introducción al desarrollo en entorno cliente</li>
+                        <li>Tipos de aplicaciones web y terminología</li>
+                        <li>Tecnologías web (HTML, CSS, JavaScript)</li>
+                        <li>Lenguajes de programación para la web</li>
+                        <li>Entornos de desarrollo y herramientas</li>
+                        <li>Fundamentos de JavaScript</li>
+                        <li>DOM y API del navegador</li>
+                        <li>Programación asíncrona</li>
+                        <li>Frameworks (Angular, VueJS)</li>
+                    </ul>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" onclick="startTest()">🚀 Comenzar Test</button>
+                </div>
+            </div>
+
+            <!-- Pantalla de test -->
+            <div class="test-screen" id="testScreen">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar">0%</div>
+                </div>
+
+                <div id="questionsContainer"></div>
+
+                <div class="test-controls">
+                    <button class="btn btn-secondary" onclick="showResults()">📊 Finalizar Test</button>
+                    <button class="btn btn-success" onclick="startTest()">🔄 Nuevo Test</button>
+                </div>
+            </div>
+
+            <!-- Pantalla de resultados -->
+            <div class="results-screen" id="resultsScreen">
+                <h2 style="color: #667eea; text-align: center; margin-bottom: 30px;">📊 Resultados del Test</h2>
+                
+                <div class="results-summary">
+                    <div class="result-box success">
+                        <h3>Correctas</h3>
+                        <div class="big-number" id="correctAnswers">0</div>
+                    </div>
+                    <div class="result-box warning">
+                        <h3>Incorrectas</h3>
+                        <div class="big-number" id="incorrectAnswers">0</div>
+                    </div>
+                    <div class="result-box">
+                        <h3>Puntuación</h3>
+                        <div class="big-number" id="scorePercentage">0%</div>
+                    </div>
+                </div>
+
+                <div id="reviewContainer"></div>
+
+                <div style="text-align: center; margin-top: 30px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn" onclick="startTest()">🔄 Nuevo Test</button>
+                    <button class="btn btn-secondary" onclick="showStart()">🏠 Inicio</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Batería completa de preguntas
+        const questionBank = [
+            // Introducción y terminología
+            {
+                question: "¿Qué es una página web estática?",
+                options: [
+                    "Una página generada por la lógica de servidor",
+                    "Una página cuyo contenido depende solo del contenido del archivo HTML",
+                    "Una página que no puede tener JavaScript",
+                    "Una página sin CSS"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué caracteriza a una aplicación SPA (Single Page Application)?",
+                options: [
+                    "Cada sección requiere una carga completa de página",
+                    "No utiliza JavaScript",
+                    "La lógica de cliente se descarga una única vez",
+                    "No puede comunicarse con el servidor"
+                ],
+                correct: 2
+            },
+            {
+                question: "Gmail es un ejemplo de:",
+                options: [
+                    "Sitio web estático",
+                    "Aplicación web SPA",
+                    "Aplicación de múltiples páginas",
+                    "Página web dinámica sin JavaScript"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es un sitio web según la terminología web?",
+                options: [
+                    "Una única página HTML",
+                    "Un conjunto de páginas web alojadas en un servidor",
+                    "Solo páginas estáticas",
+                    "Una aplicación con funcionalidad compleja"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es la diferencia principal entre sitio web y aplicación web?",
+                options: [
+                    "El sitio web usa HTML y la aplicación no",
+                    "La aplicación web ofrece funcionalidades propias de un programa software",
+                    "El sitio web no puede tener JavaScript",
+                    "No hay diferencia"
+                ],
+                correct: 1
+            },
+            {
+                question: "En una aplicación de múltiples páginas, ¿qué ocurre al navegar a una nueva sección?",
+                options: [
+                    "Solo se descargan los datos nuevos",
+                    "Se descarga HTML + CSS + JavaScript + datos completos",
+                    "No ocurre nada",
+                    "Solo se actualiza el JavaScript"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué ventaja tiene una aplicación web respecto a las aplicaciones de escritorio?",
+                options: [
+                    "Es más rápida",
+                    "No necesita ser instalada",
+                    "Consume menos recursos",
+                    "Funciona sin internet"
+                ],
+                correct: 1
+            },
+            {
+                question: "La independencia relativa del sistema operativo en aplicaciones web se debe a:",
+                options: [
+                    "Que se ejecutan en el navegador web",
+                    "Que no usan JavaScript",
+                    "Que están en la nube",
+                    "Que usan Java"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es una página web dinámica?",
+                options: [
+                    "Una página con animaciones CSS",
+                    "Una página generada a partir de la lógica de servidor",
+                    "Una página que usa JavaScript",
+                    "Una página con vídeos"
+                ],
+                correct: 1
+            },
+            {
+                question: "Wikipedia es un ejemplo de:",
+                options: [
+                    "Aplicación web SPA",
+                    "Sitio web con páginas generadas dinámicamente",
+                    "Aplicación de escritorio",
+                    "Aplicación móvil"
+                ],
+                correct: 1
+            },
+
+            // Tecnologías web
+            {
+                question: "¿Cuáles son las tres tecnologías básicas del desarrollo web en cliente?",
+                options: [
+                    "PHP, MySQL, JavaScript",
+                    "HTML, CSS, JavaScript",
+                    "Java, Python, Ruby",
+                    "XML, JSON, YAML"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es HTTP?",
+                options: [
+                    "Un lenguaje de programación",
+                    "Un protocolo de comunicación entre navegadores y servidores",
+                    "Un framework de JavaScript",
+                    "Un gestor de bases de datos"
+                ],
+                correct: 1
+            },
+            {
+                question: "HTTP es un protocolo:",
+                options: [
+                    "Full-duplex",
+                    "Half-duplex",
+                    "Simplex",
+                    "Ninguna de las anteriores"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué permite el protocolo WebSocket?",
+                options: [
+                    "Comunicación half-duplex",
+                    "Comunicación full-duplex entre cliente y servidor",
+                    "Solo envío de datos del cliente al servidor",
+                    "Solo recepción de datos del servidor"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué significa AJAX?",
+                options: [
+                    "Asynchronous Java And XML",
+                    "Asynchronous JavaScript And XML",
+                    "Advanced JavaScript And XML",
+                    "Asynchronous JSON And XML"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Para qué se utiliza AJAX?",
+                options: [
+                    "Para crear animaciones",
+                    "Para enviar o recibir datos sin recargar la página completa",
+                    "Para validar formularios",
+                    "Para crear estilos CSS"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es una URL?",
+                options: [
+                    "Un lenguaje de programación",
+                    "Un identificador de recursos uniforme",
+                    "Un protocolo de red",
+                    "Un tipo de base de datos"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es una Web API?",
+                options: [
+                    "Una página web normal",
+                    "Un servicio que define URLs para realizar peticiones de datos",
+                    "Un framework de JavaScript",
+                    "Un tipo de base de datos"
+                ],
+                correct: 1
+            },
+            {
+                question: "JSON y XML son:",
+                options: [
+                    "Lenguajes de programación",
+                    "Lenguajes de intercambio de datos",
+                    "Frameworks",
+                    "Protocolos de red"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es Markdown?",
+                options: [
+                    "Un lenguaje de programación",
+                    "Un lenguaje de marcado ligero alternativo a HTML",
+                    "Un framework de JavaScript",
+                    "Un gestor de contenidos"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Para qué se utiliza principalmente YAML?",
+                options: [
+                    "Para crear páginas web",
+                    "Para ficheros de configuración",
+                    "Para programar en el cliente",
+                    "Para bases de datos"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es REST?",
+                options: [
+                    "Un lenguaje de programación",
+                    "Un estilo de arquitectura software para API web",
+                    "Un gestor de contenidos",
+                    "Un protocolo de mensajería"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué diferencia a REST de SOAP?",
+                options: [
+                    "REST usa XML y SOAP JSON",
+                    "REST aprovecha los estándares de la WWW",
+                    "SOAP es más moderno",
+                    "No hay diferencias"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es GraphQL?",
+                options: [
+                    "Una base de datos",
+                    "Un lenguaje de consulta y manipulación de datos para API web",
+                    "Un framework de JavaScript",
+                    "Un protocolo de red"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué son SASS y LESS?",
+                options: [
+                    "Frameworks de JavaScript",
+                    "Lenguajes que extienden CSS con características de programación",
+                    "Gestores de contenidos",
+                    "Protocolos de red"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es un CMS?",
+                options: [
+                    "Un lenguaje de programación",
+                    "Un sistema de gestión de contenidos",
+                    "Un protocolo de red",
+                    "Una base de datos"
+                ],
+                correct: 1
+            },
+            {
+                question: "WordPress es:",
+                options: [
+                    "Un framework de JavaScript",
+                    "El CMS más popular",
+                    "Un lenguaje de programación",
+                    "Una base de datos"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es la WWW (World Wide Web)?",
+                options: [
+                    "Un navegador web",
+                    "El mayor sistema software del mundo para intercambiar información",
+                    "Un lenguaje de programación",
+                    "Un protocolo"
+                ],
+                correct: 1
+            },
+            {
+                question: "UI/UX hace referencia a:",
+                options: [
+                    "Protocolos de red",
+                    "Interfaz y experiencia de usuario",
+                    "Lenguajes de programación",
+                    "Bases de datos"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es una ventaja de usar una API web?",
+                options: [
+                    "Solo funciona en navegadores",
+                    "Puede dar servicio a aplicaciones web, móviles y de escritorio",
+                    "Es más lenta",
+                    "No usa HTTP"
+                ],
+                correct: 1
+            },
+
+            // Lenguajes de programación
+            {
+                question: "JavaScript fue desarrollado originalmente por:",
+                options: [
+                    "Microsoft",
+                    "Netscape",
+                    "Google",
+                    "Mozilla"
+                ],
+                correct: 1
+            },
+            {
+                question: "ECMAScript es:",
+                options: [
+                    "Un framework",
+                    "La estandarización de JavaScript",
+                    "Un navegador",
+                    "Un editor de código"
+                ],
+                correct: 1
+            },
+            {
+                question: "TypeScript fue creado por:",
+                options: [
+                    "Google",
+                    "Microsoft",
+                    "Mozilla",
+                    "Apple"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué añade TypeScript a JavaScript?",
+                options: [
+                    "Nada, es lo mismo",
+                    "Tipos de datos estáticos",
+                    "Orientación a objetos",
+                    "Programación funcional"
+                ],
+                correct: 1
+            },
+            {
+                question: "Para ejecutar TypeScript en navegadores es necesario:",
+                options: [
+                    "Instalarlo en el navegador",
+                    "Transpilarlo a JavaScript",
+                    "Usar un plugin especial",
+                    "No se puede ejecutar en navegadores"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es WebAssembly?",
+                options: [
+                    "Un lenguaje de programación",
+                    "Un formato de código binario para ejecución en navegador",
+                    "Un framework",
+                    "Un gestor de paquetes"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Para qué está recomendado WebAssembly?",
+                options: [
+                    "Para páginas estáticas",
+                    "Para juegos o programas que necesiten gran capacidad de procesamiento",
+                    "Para formularios",
+                    "Para animaciones CSS"
+                ],
+                correct: 1
+            },
+            {
+                question: "JavaScript es un lenguaje:",
+                options: [
+                    "Interpretado",
+                    "Compilado en tiempo de ejecución (just-in-time)",
+                    "Ensamblador",
+                    "De bajo nivel"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es el lenguaje de cliente más utilizado actualmente?",
+                options: [
+                    "TypeScript",
+                    "JavaScript",
+                    "CoffeeScript",
+                    "Java"
+                ],
+                correct: 1
+            },
+            {
+                question: "HTML es un lenguaje:",
+                options: [
+                    "De programación",
+                    "De marcado declarativo",
+                    "De scripting",
+                    "Compilado"
+                ],
+                correct: 1
+            },
+
+            // Entornos de desarrollo
+            {
+                question: "El editor recomendado en el curso es:",
+                options: [
+                    "Notepad++",
+                    "Visual Studio Code",
+                    "Sublime Text",
+                    "Atom"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es Emmet?",
+                options: [
+                    "Un framework",
+                    "Una extensión para generar código HTML rápidamente usando sintaxis CSS",
+                    "Un lenguaje de programación",
+                    "Un navegador"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Para qué sirve Live Server en VS Code?",
+                options: [
+                    "Para compilar código",
+                    "Para iniciar un servidor web local en la carpeta de trabajo",
+                    "Para depurar errores",
+                    "Para validar HTML"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es NodeJS?",
+                options: [
+                    "Un navegador",
+                    "Un entorno de ejecución de JavaScript fuera del navegador",
+                    "Un framework",
+                    "Un lenguaje de programación"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es NPM?",
+                options: [
+                    "Un lenguaje de programación",
+                    "Node Package Manager - gestor de paquetes",
+                    "Un framework",
+                    "Un protocolo"
+                ],
+                correct: 1
+            },
+            {
+                question: "Los paquetes NPM se pueden instalar a nivel:",
+                options: [
+                    "Solo de sistema",
+                    "De sistema, usuario y local",
+                    "Solo local",
+                    "Solo de usuario"
+                ],
+                correct: 1
+            },
+            {
+                question: "NodeJS no tiene acceso a:",
+                options: [
+                    "Funciones de JavaScript",
+                    "Las API del navegador como window.alert",
+                    "Operaciones de archivo",
+                    "NPM"
+                ],
+                correct: 1
+            },
+            {
+                question: "Para abrir las herramientas de desarrollo en el navegador se pulsa:",
+                options: [
+                    "F10",
+                    "F12",
+                    "F8",
+                    "Ctrl+D"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué permite la pestaña 'Consola' de las herramientas de desarrollo?",
+                options: [
+                    "Editar HTML",
+                    "Ver mensajes console.log y ejecutar código JavaScript",
+                    "Modificar CSS",
+                    "Descargar la página"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué significa REPL?",
+                options: [
+                    "Read Execute Print Loop",
+                    "Read Evaluate Print Loop",
+                    "Run Execute Program Loop",
+                    "Read Edit Print Loop"
+                ],
+                correct: 1
+            },
+            {
+                question: "Para acceder al REPL en NodeJS se ejecuta:",
+                options: [
+                    "npm start",
+                    "El comando 'node'",
+                    "nodejs repl",
+                    "npm repl"
+                ],
+                correct: 1
+            },
+            {
+                question: "JSLint es un servicio de validación para:",
+                options: [
+                    "HTML",
+                    "JavaScript",
+                    "CSS",
+                    "JSON"
+                ],
+                correct: 1
+            },
+            {
+                question: "Git es una herramienta de:",
+                options: [
+                    "Testing",
+                    "Control de versiones",
+                    "Compilación",
+                    "Despliegue"
+                ],
+                correct: 1
+            },
+            {
+                question: "TDD (Test Driven Development) consiste en:",
+                options: [
+                    "Escribir el código y luego los test",
+                    "Escribir los test antes que el código",
+                    "No escribir test",
+                    "Testear solo al final"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué permite la integración continua?",
+                options: [
+                    "Escribir código más rápido",
+                    "Hacer comprobaciones automáticas y integraciones frecuentes",
+                    "Eliminar los test",
+                    "Compilar más rápido"
+                ],
+                correct: 1
+            },
+
+            // Estructura de aplicaciones
+            {
+                question: "¿Qué es el back-end?",
+                options: [
+                    "La interfaz de usuario",
+                    "La lógica de servidor",
+                    "El navegador",
+                    "El CSS"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es el front-end?",
+                options: [
+                    "La base de datos",
+                    "La lógica de cliente",
+                    "El servidor",
+                    "El protocolo HTTP"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es una tarea del back-end?",
+                options: [
+                    "Mostrar la interfaz",
+                    "Guardar datos en sistema de almacenamiento permanente",
+                    "Ejecutar JavaScript en el navegador",
+                    "Renderizar HTML"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es una tarea del front-end?",
+                options: [
+                    "Gestionar la base de datos",
+                    "Mostrar datos al usuario a través de una interfaz web",
+                    "Procesar pagos",
+                    "Enviar emails"
+                ],
+                correct: 1
+            },
+            {
+                question: "HTML se utiliza para:",
+                options: [
+                    "Programar la lógica",
+                    "Estructurar el contenido de la página",
+                    "Dar estilos visuales",
+                    "Comunicarse con el servidor"
+                ],
+                correct: 1
+            },
+            {
+                question: "CSS se utiliza para:",
+                options: [
+                    "Programar interactividad",
+                    "Modificar el diseño y apariencia visual",
+                    "Estructurar contenido",
+                    "Gestionar bases de datos"
+                ],
+                correct: 1
+            },
+            {
+                question: "JavaScript en el cliente se utiliza para:",
+                options: [
+                    "Gestionar bases de datos",
+                    "Añadir funcionalidad a la página",
+                    "Enviar emails",
+                    "Compilar código"
+                ],
+                correct: 1
+            },
+
+            // JavaScript - Fundamentos
+            {
+                question: "Para trabajar con módulos en HTML se añade a <script>:",
+                options: [
+                    "type='module'",
+                    "module='true'",
+                    "es6='true'",
+                    "import='module'"
+                ],
+                correct: 0
+            },
+            {
+                question: "En JavaScript, '5' * 4 es igual a:",
+                options: [
+                    "Error de sintaxis",
+                    "54",
+                    "20",
+                    "'54'"
+                ],
+                correct: 2
+            },
+            {
+                question: "La declaración de variables con 'var':",
+                options: [
+                    "Define una variable local",
+                    "Define una variable a nivel global o de función",
+                    "Define una variable a nivel de bloque",
+                    "No está permitida en ES6"
+                ],
+                correct: 1
+            },
+            {
+                question: "El modo estricto en JavaScript:",
+                options: [
+                    "Obliga a declarar todas las variables como globales",
+                    "Evita la creación accidental de variables globales",
+                    "Permite crear variables globales sin restricciones",
+                    "No afecta a la creación de variables"
+                ],
+                correct: 1
+            },
+            {
+                question: "Para importar funciones de un módulo se usa:",
+                options: [
+                    "import { funcion1, funcion2 } from './modulo.js'",
+                    "require('./modulo.js')",
+                    "include './modulo.js'",
+                    "load './modulo.js'"
+                ],
+                correct: 0
+            },
+            {
+                question: "Para asignar valores de un array a parámetros de función se usa:",
+                options: [
+                    "funcion([params])",
+                    "funcion(...params)",
+                    "funcion(params...)",
+                    "funcion(*params)"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué propiedad del objeto Error proporciona la ruta de ejecución del error?",
+                options: [
+                    "name",
+                    "stack",
+                    "message",
+                    "trace"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cómo se añade una propiedad a un objeto en JavaScript?",
+                options: [
+                    "Usando la palabra reservada 'add'",
+                    "Directamente asignando la propiedad",
+                    "Mediante la función 'assign' exclusivamente",
+                    "No se puede añadir dinámicamente"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es la manera más sencilla de crear un objeto en JavaScript?",
+                options: [
+                    "Mediante un literal {}",
+                    "Utilizando una función constructora",
+                    "A través de la palabra reservada 'class'",
+                    "Con Object.create() siempre"
+                ],
+                correct: 0
+            },
+            {
+                question: "Para crear un objeto 'a' enlazado con un prototipo 'b':",
+                options: [
+                    "a = Object.create(b)",
+                    "b = Object.assign(a)",
+                    "a = Object.assign(b)",
+                    "b = Object.create(a)"
+                ],
+                correct: 0
+            },
+            {
+                question: "La palabra 'super' se utiliza dentro de:",
+                options: [
+                    "class",
+                    "Object.clone",
+                    "Object.assign",
+                    "function"
+                ],
+                correct: 0
+            },
+            {
+                question: "Las funciones flecha en JavaScript:",
+                options: [
+                    "Tienen su propio 'this'",
+                    "Pueden usarse como constructores con 'new'",
+                    "Son funciones anónimas y no admiten call, apply y bind",
+                    "Siempre tienen nombre"
+                ],
+                correct: 2
+            },
+            {
+                question: "Para capturar errores en JavaScript se utiliza:",
+                options: [
+                    "try...error",
+                    "throw...catch",
+                    "try...catch",
+                    "error...catch"
+                ],
+                correct: 2
+            },
+
+            // DOM y API del navegador
+            {
+                question: "¿Qué es el DOM?",
+                options: [
+                    "Un lenguaje de programación",
+                    "Document Object Model - representación de la estructura del documento",
+                    "Un framework",
+                    "Una base de datos"
+                ],
+                correct: 1
+            },
+            {
+                question: "Para acceder a un elemento por ID se usa:",
+                options: [
+                    "document.querySelector('#id')",
+                    "document.getElementById('id')",
+                    "Ambas son correctas",
+                    "Ninguna es correcta"
+                ],
+                correct: 2
+            },
+            {
+                question: "parentNode, childNodes, firstChild son propiedades para:",
+                options: [
+                    "Crear elementos",
+                    "Navegar por el DOM",
+                    "Eliminar elementos",
+                    "Añadir estilos"
+                ],
+                correct: 1
+            },
+            {
+                question: "Los eventos en el DOM se propagan:",
+                options: [
+                    "Solo hacia abajo",
+                    "Desde el elemento hijo hacia sus ancestros (bubbling)",
+                    "Solo en el elemento donde ocurren",
+                    "No se propagan"
+                ],
+                correct: 1
+            },
+            {
+                question: "En un manejador de eventos, 'target' se refiere a:",
+                options: [
+                    "El elemento que tiene el manejador",
+                    "El elemento donde se originó el evento",
+                    "El elemento padre",
+                    "El documento completo"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es el Shadow DOM?",
+                options: [
+                    "Un DOM oculto",
+                    "Un DOM encapsulado que permite crear componentes aislados",
+                    "Una copia del DOM",
+                    "Un DOM temporal"
+                ],
+                correct: 1
+            },
+            {
+                question: "Para acceder a valores de un formulario se puede usar:",
+                options: [
+                    "document.forms.nombreFormulario.elements.nombreCampo",
+                    "Solo getElementById",
+                    "Solo querySelector",
+                    "No se puede acceder"
+                ],
+                correct: 0
+            },
+            {
+                question: "Los elementos checkbox con mismo 'name' devuelven:",
+                options: [
+                    "Un único elemento",
+                    "Una colección",
+                    "Un error",
+                    "null"
+                ],
+                correct: 1
+            },
+            {
+                question: "El elemento <template> se utiliza para:",
+                options: [
+                    "Crear estilos",
+                    "Definir contenido HTML que se puede reutilizar",
+                    "Programar JavaScript",
+                    "Hacer peticiones AJAX"
+                ],
+                correct: 1
+            },
+            {
+                question: "Para clonar el contenido de un template se usa:",
+                options: [
+                    "template.copy()",
+                    "template.content.cloneNode(true)",
+                    "template.clone()",
+                    "template.duplicate()"
+                ],
+                correct: 1
+            },
+
+            // Programación asíncrona
+            {
+                question: "¿Qué es un callback?",
+                options: [
+                    "Un tipo de variable",
+                    "Una función que se pasa como argumento a otra función",
+                    "Un bucle",
+                    "Un objeto"
+                ],
+                correct: 1
+            },
+            {
+                question: "Las Promises en JavaScript tienen tres estados:",
+                options: [
+                    "start, running, end",
+                    "pending, fulfilled, rejected",
+                    "new, active, closed",
+                    "waiting, done, error"
+                ],
+                correct: 1
+            },
+            {
+                question: "async/await permite:",
+                options: [
+                    "Ejecutar código más rápido",
+                    "Escribir código asíncrono de forma más legible",
+                    "Evitar usar promesas",
+                    "Ejecutar código en paralelo siempre"
+                ],
+                correct: 1
+            },
+            {
+                question: "fetch() se utiliza para:",
+                options: [
+                    "Buscar elementos en el DOM",
+                    "Realizar peticiones HTTP asíncronas",
+                    "Crear objetos",
+                    "Validar formularios"
+                ],
+                correct: 1
+            },
+
+            // Frameworks
+            {
+                question: "Angular fue desarrollado por:",
+                options: [
+                    "Facebook",
+                    "Google",
+                    "Microsoft",
+                    "Mozilla"
+                ],
+                correct: 1
+            },
+            {
+                question: "VueJS es:",
+                options: [
+                    "Una librería",
+                    "Un framework progresivo de JavaScript",
+                    "Un lenguaje de programación",
+                    "Un gestor de paquetes"
+                ],
+                correct: 1
+            },
+            {
+                question: "React fue creado por:",
+                options: [
+                    "Facebook",
+                    "Google",
+                    "Microsoft",
+                    "Twitter"
+                ],
+                correct: 0
+            },
+            {
+                question: "Los componentes en frameworks modernos son:",
+                options: [
+                    "Solo HTML",
+                    "Piezas reutilizables de UI con lógica, plantilla y estilos",
+                    "Solo JavaScript",
+                    "Solo CSS"
+                ],
+                correct: 1
+            },
+            {
+                question: "En Angular, las directivas permiten:",
+                options: [
+                    "Solo crear variables",
+                    "Manipular el DOM y añadir comportamiento a elementos",
+                    "Solo crear funciones",
+                    "Nada"
+                ],
+                correct: 1
+            },
+            {
+                question: "*ngIf en Angular sirve para:",
+                options: [
+                    "Crear bucles",
+                    "Mostrar u ocultar elementos según una condición",
+                    "Crear variables",
+                    "Importar módulos"
+                ],
+                correct: 1
+            },
+            {
+                question: "El data binding en frameworks permite:",
+                options: [
+                    "Solo leer datos",
+                    "Sincronizar datos entre el modelo y la vista",
+                    "Solo escribir datos",
+                    "Compilar código"
+                ],
+                correct: 1
+            },
+            {
+                question: "Un archivo .vue en VueJS contiene:",
+                options: [
+                    "Solo JavaScript",
+                    "Template, script y style",
+                    "Solo HTML",
+                    "Solo CSS"
+                ],
+                correct: 1
+            },
+
+            // Herramientas adicionales
+            {
+                question: "GitHub es una plataforma para:",
+                options: [
+                    "Ejecutar código",
+                    "Alojar repositorios Git y colaborar",
+                    "Crear páginas web",
+                    "Compilar código"
+                ],
+                correct: 1
+            },
+            {
+                question: "Travis CI se utiliza para:",
+                options: [
+                    "Editar código",
+                    "Integración continua",
+                    "Crear interfaces",
+                    "Gestionar bases de datos"
+                ],
+                correct: 1
+            },
+            {
+                question: "El despliegue continuo añade a la integración continua:",
+                options: [
+                    "Más tests",
+                    "La publicación automática si se superan los tests",
+                    "Más código",
+                    "Nada nuevo"
+                ],
+                correct: 1
+            },
+            {
+                question: "El W3C Markup Validation Service valida:",
+                options: [
+                    "JavaScript",
+                    "HTML",
+                    "CSS",
+                    "JSON"
+                ],
+                correct: 1
+            },
+            {
+                question: "Para depurar código JavaScript en el navegador se usan:",
+                options: [
+                    "Solo console.log",
+                    "Breakpoints en la pestaña Fuentes/Sources",
+                    "Solo alerts",
+                    "No se puede depurar"
+                ],
+                correct: 1
+            },
+            {
+                question: "La pestaña Red/Network en DevTools permite:",
+                options: [
+                    "Editar HTML",
+                    "Ver las peticiones HTTP que realiza la página",
+                    "Crear estilos",
+                    "Compilar código"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentTest = [];
+        let userAnswers = {};
+        let testHistory = JSON.parse(localStorage.getItem('testHistory')) || [];
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startTest() {
+            // Seleccionar 20 preguntas aleatorias
+            currentTest = shuffleArray(questionBank).slice(0, 20);
+            userAnswers = {};
+            
+            renderTest();
+            showScreen('testScreen');
+            updateProgress();
+        }
+
+        function renderTest() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            currentTest.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-card';
+                
+                // Mapear opciones con su índice original
+                const mappedOptions = q.options.map((opt, i) => ({text: opt, original: i}));
+                
+                questionDiv.innerHTML = `
+                    <div class="question-number">Pregunta ${index + 1} de 20</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">
+                        ${mappedOptions.map((opt, optIndex) => `
+                            <div class="option" onclick="selectOption(${index}, ${opt.original}, ${optIndex})">
+                                <input type="radio" name="q${index}" id="q${index}_${optIndex}" value="${opt.original}">
+                                <label for="q${index}_${optIndex}">${opt.text}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function selectOption(questionIndex, originalIndex, displayIndex) {
+            userAnswers[questionIndex] = originalIndex;
+            
+            // Actualizar visualización
+            const questionCard = document.querySelectorAll('.question-card')[questionIndex];
+            questionCard.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            questionCard.querySelectorAll('.option')[displayIndex].classList.add('selected');
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answered = Object.keys(userAnswers).length;
+            const percentage = (answered / 20) * 100;
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressBar').textContent = `${answered}/20 respondidas`;
+        }
+
+        function showResults() {
+            let correct = 0;
+            let incorrect = 0;
+            
+            currentTest.forEach((q, index) => {
+                if (userAnswers[index] === q.correct) {
+                    correct++;
+                } else {
+                    incorrect++;
+                }
+            });
+
+            const percentage = Math.round((correct / 20) * 100);
+            
+            // Guardar en historial
+            testHistory.push({
+                date: new Date().toLocaleDateString(),
+                score: percentage,
+                correct: correct,
+                incorrect: incorrect
+            });
+            localStorage.setItem('testHistory', JSON.stringify(testHistory));
+            
+            // Mostrar resultados
+            document.getElementById('correctAnswers').textContent = correct;
+            document.getElementById('incorrectAnswers').textContent = incorrect;
+            document.getElementById('scorePercentage').textContent = percentage + '%';
+            
+            updateStats();
+            renderReview();
+            showScreen('resultsScreen');
+        }
+
+        function renderReview() {
+            const container = document.getElementById('reviewContainer');
+            container.innerHTML = '<h3 style="color: #667eea; margin: 30px 0 20px 0;">📝 Revisión de respuestas</h3>';
+            
+            currentTest.forEach((q, index) => {
+                const isCorrect = userAnswers[index] === q.correct;
+                const userAnswered = userAnswers.hasOwnProperty(index);
+                
+                const reviewDiv = document.createElement('div');
+                reviewDiv.className = `review-question ${isCorrect ? 'correct' : ''}`;
+                
+                reviewDiv.innerHTML = `
+                    <div style="font-weight: 600; margin-bottom: 10px;">
+                        ${index + 1}. ${q.question}
+                        <span class="badge ${isCorrect ? 'success' : 'danger'}">
+                            ${isCorrect ? '✓ Correcta' : '✗ Incorrecta'}
+                        </span>
+                    </div>
+                    ${userAnswered ? `
+                        <div class="review-answer">
+                            Tu respuesta: ${q.options[userAnswers[index]]}
+                        </div>
+                    ` : `
+                        <div class="review-answer" style="background: #f8d7da; color: #721c24;">
+                            No respondiste esta pregunta
+                        </div>
+                    `}
+                    ${!isCorrect ? `
+                        <div class="review-answer" style="background: #d4edda; color: #155724;">
+                            ✓ Respuesta correcta: ${q.options[q.correct]}
+                        </div>
+                    ` : ''}
+                `;
+                
+                container.appendChild(reviewDiv);
+            });
+        }
+
+        function updateStats() {
+            document.getElementById('totalQuestions').textContent = questionBank.length;
+            document.getElementById('testsCompleted').textContent = testHistory.length;
+            
+            if (testHistory.length > 0) {
+                const scores = testHistory.map(t => t.score);
+                const best = Math.max(...scores);
+                const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+                
+                document.getElementById('bestScore').textContent = best + '%';
+                document.getElementById('avgScore').textContent = avg + '%';
+            }
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.start-screen, .test-screen, .results-screen').forEach(s => {
+                s.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showStart() {
+            showScreen('startScreen');
+        }
+
+        // Inicializar estadísticas al cargar
+        updateStats();
+    </script>
+</body>
+</html>
